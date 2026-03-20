@@ -1,0 +1,8 @@
+[Activity]
+name = FifteenPuzzle
+activity_version = 1
+bundle_id = org.sugarlabs.FifteenPuzzle
+exec = sugar-activity3 activity.FifteenPuzzleActivity
+icon = activity-fifteenpuzzle
+licence = GPLv3+
+repository = https://github.com/Bindkushal/15-puzzle-activity
