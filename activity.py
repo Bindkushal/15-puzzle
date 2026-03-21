@@ -32,6 +32,14 @@ class FifteenPuzzleActivity(activity.Activity):
 
         tb.toolbar.insert(Gtk.SeparatorToolItem(), -1)
 
+        help_btn = ToolButton('dialog-information')
+        help_btn.set_tooltip(_('How to Play'))
+        help_btn.connect('clicked', lambda *_: self._puzzle.toggle_welcome())
+        tb.toolbar.insert(help_btn, -1)
+        help_btn.show()
+
+        tb.toolbar.insert(Gtk.SeparatorToolItem(), -1)
+
         self._move_label = Gtk.Label(label=_("Moves: 0"))
         mi = Gtk.ToolItem()
         mi.add(self._move_label)

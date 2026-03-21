@@ -93,6 +93,8 @@ class PuzzleWidget(Gtk.DrawingArea):
         self.board  = make_shuffled_board()
         self.moves  = 0
         self._hover = None          # (row, col) of hovered tile
+        self._show_welcome = True
+        self._close_btn_rect = (0, 0, 0, 0)
 
         # user-supplied callbacks
         self.on_move = None
@@ -114,6 +116,78 @@ class PuzzleWidget(Gtk.DrawingArea):
         self.connect('size-allocate',      lambda *_: self.queue_draw())
 
     # ── public API ────────────────────────────────────────────────────────────
+
+
+    def toggle_welcome(self):
+        self._show_welcome = not self._show_welcome
+        self.queue_draw()
+
+    def _draw_welcome(self, cr, w, h):
+        """How-to-play overlay. Dismissed only via the close button."""
+        cr.set_source_rgba(0.05, 0.05, 0.12, 0.88)
+        cr.rectangle(0, 0, w, h)
+        cr.fill()
+
+        def hex_rgb(c):
+            return int(c[1:3],16)/255, int(c[3:5],16)/255, int(c[5:7],16)/255
+
+        lines = [
+            ('FifteenPuzzle',                                    28, True,  '#76d7a0'),
+            ('',                                                   8, False, '#ffffff'),
+            ('Arrange tiles 1 to 15 in order.',                  16, False, '#e0e0ff'),
+            ('Slide a tile into the blank space to move it.',    16, False, '#e0e0ff'),
+            ('Goal: 1 → 15 left-to-right, blank bottom-right.', 16, False, '#e0e0ff'),
+            ('',                                                  10, False, '#ffffff'),
+            ('Click a tile — or use arrow keys.',                16, False, '#f0c040'),
+            ('Green tiles are already in their correct place.',  16, False, '#f0c040'),
+            ('',                                                  10, False, '#ffffff'),
+            ('New game: press ↺ in the toolbar.',                14, False, '#bdc3c7'),
+            ('Press ℹ in the toolbar to reopen this.',          13, False, '#bdc3c7'),
+        ]
+
+        # close button
+        bw2, bh2, pad = 110, 36, 16
+        bx2 = w - bw2 - pad
+        by2 = pad
+        r = 8
+        cr.set_source_rgba(0.85, 0.25, 0.25, 0.90)
+        cr.move_to(bx2 + r, by2)
+        cr.line_to(bx2 + bw2 - r, by2)
+        cr.arc(bx2 + bw2 - r, by2 + r, r, -1.5708, 0)
+        cr.line_to(bx2 + bw2, by2 + bh2 - r)
+        cr.arc(bx2 + bw2 - r, by2 + bh2 - r, r, 0, 1.5708)
+        cr.line_to(bx2 + r, by2 + bh2)
+        cr.arc(bx2 + r, by2 + bh2 - r, r, 1.5708, 3.1416)
+        cr.line_to(bx2, by2 + r)
+        cr.arc(bx2 + r, by2 + r, r, 3.1416, 4.7124)
+        cr.close_path()
+        cr.fill()
+        cr.set_font_size(15)
+        cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        cr.set_source_rgb(1, 1, 1)
+        lbl = '✕  Close'
+        ext = cr.text_extents(lbl)
+        cr.move_to(bx2 + (bw2 - ext.width) / 2 - ext.x_bearing,
+                   by2 + (bh2 - ext.height) / 2 - ext.y_bearing)
+        cr.show_text(lbl)
+        self._close_btn_rect = (bx2, by2, bw2, bh2)
+
+        y = h / 2 - 120
+        for text, size, bold, colour in lines:
+            if not text:
+                y += size
+                continue
+            cr.set_font_size(size)
+            cr.select_font_face(
+                'Sans',
+                cairo.FONT_SLANT_NORMAL,
+                cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL,
+            )
+            cr.set_source_rgb(*hex_rgb(colour))
+            ext = cr.text_extents(text)
+            cr.move_to(w / 2 - ext.width / 2 - ext.x_bearing, y)
+            cr.show_text(text)
+            y += size + 8
 
     def new_game(self):
         """Shuffle and start a fresh game."""
@@ -259,6 +333,9 @@ class PuzzleWidget(Gtk.DrawingArea):
                 cr.move_to(tx, ty)
                 cr.show_text(text)
 
+        if self._show_welcome:
+            self._draw_welcome(cr, w, h)
+
     # ── input handling ────────────────────────────────────────────────────────
 
     def _try_move(self, row, col):
@@ -277,6 +354,12 @@ class PuzzleWidget(Gtk.DrawingArea):
 
     def _on_click(self, widget, event):
         self.grab_focus()
+        if self._show_welcome:
+            bx, by, bw, bh = self._close_btn_rect
+            if bx <= event.x <= bx + bw and by <= event.y <= by + bh:
+                self._show_welcome = False
+                self.queue_draw()
+            return
         cell = self._cell_at_pixel(event.x, event.y)
         if cell:
             self._try_move(*cell)

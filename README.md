@@ -1,149 +1,50 @@
-# 🔢 FifteenPuzzle — Sugar Activity
+# FifteenPuzzle
 
-A classic **15-puzzle sliding-tile game** built for the [Sugar Learning Platform](https://sugarlabs.org).
+FifteenPuzzle is a classic sliding-tile puzzle activity for the Sugar desktop.
 
-Arrange 15 numbered tiles in order by sliding them into the blank space — simple to learn, satisfying to master!
+FifteenPuzzle presents a 4×4 grid with tiles numbered 1–15 and one blank space. Slide tiles into the blank to rearrange them. The goal is to place all tiles in order — 1 to 15 left-to-right, top-to-bottom — in as few moves as possible.
 
----
+FifteenPuzzle is not part of the Sugar desktop, but can be added.
 
-## 🎮 How to Play
+Please refer to;
+- [How to Get Sugar](https://www.sugarlabs.org),
+- [How to use Sugar](https://help.sugarlabs.org),
+- [How to use FifteenPuzzle](#how-to-use).
 
-- The board is a **4×4 grid** with tiles numbered **1–15** and one blank space
-- **Slide** a tile adjacent to the blank to move it in
-- Goal: arrange tiles **1 → 15** left-to-right, top-to-bottom, with the **blank in the bottom-right corner**
-- Tiles glow **green** when they reach their correct position
-- Try to solve it in as **few moves as possible**!
+## How to use
 
-### Controls
+- Click a tile adjacent to the blank space to slide it in
+- Use arrow keys to move tiles with the keyboard
+- Tiles glow green when they reach their correct position
+- Try to solve the puzzle in as few moves as possible
+- Press New Game (↺) in the toolbar to start a fresh puzzle
+- Press the ℹ button in the toolbar to reopen the how-to-play screen
 
-| Action | Input |
-|---|---|
-| Move a tile | Click it |
-| Move with keyboard | Arrow keys (↑ ↓ ← →) |
-| New game | Click ↺ in toolbar |
-| Fullscreen | F11 or Sugar handles it |
+## How to upgrade
 
----
+On Sugar desktop systems;
+- use My Settings, Software Update, or;
+- use Browse to open [activities.sugarlabs.org](https://activities.sugarlabs.org), search for FifteenPuzzle, then download.
 
-## 📁 File Structure
+## How to develop
 
-```
-FifteenPuzzle.activity/
-├── activity/
-│   ├── activity.info              ← Sugar bundle metadata
-│   └── activity-fifteenpuzzle.svg ← Sugar home screen icon
-├── activity.py                    ← Sugar Activity (toolbar, Journal, win dialog)
-├── game.py                        ← GTK3/Cairo puzzle logic (no Sugar dependency)
-├── setup.py                       ← Sugar bundle builder
-├── po/
-│   └── POTFILES                   ← i18n translation source list
-└── README.md
-```
-
-### Key design decision
-`game.py` has **zero Sugar imports** — it is a pure GTK3/Cairo widget.
-`activity.py` wraps it with Sugar's toolbar, Journal persistence, and session handling.
-This separation makes the game easy to test standalone and easy to port.
-
----
-
-## 🚀 Running the Activity
-
-### On Sugar OS (recommended for final testing)
-
+Setup a [development environment for Sugar desktop](https://github.com/sugarlabs/sugar/blob/master/docs/development-environment.md),
 ```bash
-# Install Sugar on Ubuntu (no VM or USB needed!)
-sudo add-apt-repository universe
-sudo apt install sucrose
-
-# Log out → select Sugar session at login screen
-# Open Terminal Activity inside Sugar, then:
-
 cd ~/Activities
-git clone https://github.com/Bindkushal/15-puzzle-activity.git FifteenPuzzle.activity
+git clone https://github.com/Bindkushal/15-puzzle.activity.git FifteenPuzzle.activity
 ```
 
-Log out and back in — the puzzle appears on the Sugar home screen automatically.
+Log out and back in to Sugar — FifteenPuzzle will appear on the home screen.
 
-### On Ubuntu without Sugar desktop (quick dev testing)
-
-```bash
-# Install sugar toolkit
-sudo apt install python3-sugar3 python3-gi gir1.2-gtk-3.0
-
-# Clone and run
-git clone https://github.com/Bindkushal/15-puzzle-activity.git
-cd 15-puzzle-activity
-GDK_BACKEND=x11 sugar-activity3
+Test in Terminal by typing;
+```
+sugar-activity3 activity.FifteenPuzzleActivity
 ```
 
-### Build an installable .xo bundle
+## Dependencies
 
-```bash
-python setup.py dist_xo
-# outputs dist/FifteenPuzzle-1.xo
-```
+FifteenPuzzle depends on Python, Sugar Toolkit for GTK+ 3, GTK+ 3, and PyCairo.
 
----
+## Licence
 
-## 🧠 Technical Details
-
-### Solvability guarantee
-Every shuffled board is checked for solvability before being shown to the player. A 4×4 puzzle is solvable when:
-- Blank on an **even row from bottom** → odd number of inversions required
-- Blank on an **odd row from bottom** → even number of inversions required
-
-### Journal persistence
-The game state (board layout + move count) is saved to Sugar's Journal automatically when you exit, and restored when you resume — mid-game progress is never lost.
-
-### Rendering
-All tiles, rounded corners, text, and the welcome overlay are drawn with **Cairo** directly on a `Gtk.DrawingArea`. No image assets needed.
-
----
-
-## 📦 Dependencies
-
-| Package | Purpose |
-|---|---|
-| `python3` | Runtime |
-| `sugar3` | Sugar toolkit (activity, toolbar, journal) |
-| `GTK 3` | Windowing |
-| `PyCairo` | Drawing |
-
-Install on Ubuntu:
-```bash
-sudo apt install python3-sugar3 python3-gi gir1.2-gtk-3.0 python3-cairo
-```
-
----
-
-## 🌍 Internationalisation
-
-Translation template is scaffolded under `po/`. To generate the `.pot` file:
-
-```bash
-python setup.py genpot
-```
-
----
-
-## 🤝 Contributing
-
-1. Fork the repo
-2. Create a branch: `git checkout -b fix/your-fix`
-3. Commit incrementally with clear messages
-4. Open a Pull Request
-
-Please follow [Sugar Labs coding guidelines](https://github.com/sugarlabs/sugar-docs).
-
----
-
-## 📄 Licence
-
-GPLv3+ — see [GNU General Public License](https://www.gnu.org/licenses/gpl-3.0.html)
-
----
-
-## 👤 Author
-
-**Kushal** — [@Bindkushal](https://github.com/Bindkushal)
+GPLv3+. See [COPYING](COPYING).
